@@ -109,6 +109,21 @@ abstract final class Mathx {
     out[0] = x * cosA - z * sinA;
     out[1] = x * sinA + z * cosA;
   }
+
+  /// sqrt por iteração de Newton — determinístico entre plataformas.
+  /// Substitui dart:math.sqrt dentro da simulação (evita divergência libm
+  /// entre x86 dos testes e ARM64 do AOT).
+  static double sqrtD(double v) {
+    if (v <= 0) return 0;
+    double x = v;
+    double prev = v;
+    for (int i = 0; i < 40; i++) {
+      prev = 0.5 * (x + v / x);
+      if ((prev - x).abs() < Mathx.epsilon) break;
+      x = prev;
+    }
+    return prev;
+  }
 }
 
 /// RNG determinístico (xorshift64*) — mesma sequência em qualquer plataforma.
@@ -234,20 +249,5 @@ final class FrustumPlanes {
   double distanceTo(int idx, double x, double y, double z) {
     final int o = idx * 4;
     return _planes[o] * x + _planes[o + 1] * y + _planes[o + 2] * z + _planes[o + 3];
-  }
-
-  /// sqrt por iteração de Newton — determinístico entre plataformas.
-  /// Substitui dart:math.sqrt dentro da simulação (evita divergência libm
-  /// entre x86 dos testes e ARM64 do AOT).
-  static double sqrtD(double v) {
-    if (v <= 0) return 0;
-    double x = v;
-    double prev = v;
-    for (int i = 0; i < 40; i++) {
-      prev = 0.5 * (x + v / x);
-      if ((prev - x).abs() < Mathx.epsilon) break;
-      x = prev;
-    }
-    return prev;
   }
 }

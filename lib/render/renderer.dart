@@ -415,7 +415,6 @@ final class SceneRenderer {
           e.faceZ,
           squash,
           flash,
-          renderTime,
         );
       }
     }
@@ -575,9 +574,8 @@ final class SceneRenderer {
   ) {
     _composeModel(_model, x, y, z, fx, fz, squash);
     _matMul(_mvp, camera.vp.storage, _model);
-    final int Function(double, double, double) pack =
-        (double r, double g, double b) =>
-            _packAlpha(r, g, b, 0.92 * fade + 0.08);
+    int pack(double r, double g, double b) =>
+        _packAlpha(r, g, b, 0.92 * fade + 0.08);
     _emitMeshTriangles(
       mesh,
       _mvp,
@@ -851,28 +849,29 @@ final class SceneRenderer {
   }
 
   double _playerActiveDuration(Player player) {
+    // attackKind é int (AttackKind não é enum) — switch não exaustivo.
     switch (player.attackKind) {
-      case AttackKind.melee1:
-        return GameConfig.combo1Active;
       case AttackKind.melee2:
         return GameConfig.combo2Active;
       case AttackKind.melee3:
         return GameConfig.combo3Active;
       case AttackKind.aoe:
         return GameConfig.aoeActive;
+      default:
+        return GameConfig.combo1Active;
     }
   }
 
   double _playerActiveRange(Player player) {
     switch (player.attackKind) {
-      case AttackKind.melee1:
-        return GameConfig.combo1Range;
       case AttackKind.melee2:
         return GameConfig.combo2Range;
       case AttackKind.melee3:
         return GameConfig.combo3Range;
       case AttackKind.aoe:
         return player.stats.aoeRadius;
+      default:
+        return GameConfig.combo1Range;
     }
   }
 
