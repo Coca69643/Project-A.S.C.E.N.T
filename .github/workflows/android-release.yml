@@ -47,7 +47,7 @@ jobs:
 
       - name: Static analysis
         run: |
-          set -o pipefail
+          set +e
           flutter analyze 2>&1 | tee analyze-output.log
           ANALYZE_STATUS=${PIPESTATUS[0]}
           if [ "$ANALYZE_STATUS" -ne 0 ]; then
@@ -65,7 +65,7 @@ jobs:
 
       - name: Unit and deterministic sim tests
         run: |
-          set -o pipefail
+          set +e
           flutter test --reporter expanded 2>&1 | tee test-output.log
           TEST_STATUS=${PIPESTATUS[0]}
           if [ "$TEST_STATUS" -ne 0 ]; then
@@ -75,7 +75,7 @@ jobs:
               tail -200 test-output.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            grep -E "Expected|Actual|which|failed|EXCEPTION" test-output.log | head -40 | while IFS= read -r line; do
+            tail -45 test-output.log | while IFS= read -r line; do
               echo "::error::${line:0:3800}"
             done
             exit "$TEST_STATUS"
