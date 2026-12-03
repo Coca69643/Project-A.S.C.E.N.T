@@ -2,6 +2,7 @@
 // bake estático por setor e paletas por tema.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:project_ascent/game/world/floor.dart';
 import 'package:project_ascent/game/world/generator.dart';
 import 'package:project_ascent/render/mesh.dart';
 import 'package:project_ascent/render/palette.dart';
@@ -23,7 +24,12 @@ void main() {
     test('finish copia os buffers e reseta o builder', () {
       final MeshBuilder b = MeshBuilder();
       b.addQuad(
-        0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0,
+        0, 0, 0,
+        0, 0, 1,
+        1, 0, 1,
+        1, 0, 0,
+        0, 1, 0,
+        1, 1, 1,
       );
       final MeshData m = b.finish();
       expect(m.vertexCount, 6);
@@ -87,7 +93,7 @@ void main() {
     test('um MeshData por setor, todos com geometria', () {
       final FloorLayout floor = TowerFloorGenerator.generate(1, 5);
       final List<MeshData> sectors =
-          ProceduralMeshBuilder.bakeWorld(floor, FloorPalette.forFloor(1));
+          ProceduralMeshBuilder.bakeWorld(floor, Palettes.forFloor(1));
       expect(sectors.length, floor.sectors.length);
       for (final MeshData m in sectors) {
         expect(m.vertexCount, greaterThan(0));
@@ -98,7 +104,7 @@ void main() {
     test('piso xadrez cobre a arena inteira (vértices nos 4 cantos)', () {
       final FloorLayout floor = TowerFloorGenerator.generate(3, 11);
       final List<MeshData> sectors =
-          ProceduralMeshBuilder.bakeWorld(floor, FloorPalette.forFloor(3));
+          ProceduralMeshBuilder.bakeWorld(floor, Palettes.forFloor(3));
       bool hasCorner = false;
       for (final MeshData m in sectors) {
         for (int v = 0; v < m.vertexCount; v++) {
@@ -118,15 +124,15 @@ void main() {
 
   group('Paletas por tema', () {
     test('5 temas ciclam pela torre', () {
-      expect(FloorPalette.all.length, 5);
-      expect(FloorPalette.forFloor(1), FloorPalette.all[0]);
-      expect(FloorPalette.forFloor(5), FloorPalette.all[4]);
-      expect(FloorPalette.forFloor(6), FloorPalette.all[0]); // ciclo
+      expect(Palettes.all.length, 5);
+      expect(Palettes.forFloor(1), Palettes.all[0]);
+      expect(Palettes.forFloor(5), Palettes.all[4]);
+      expect(Palettes.forFloor(6), Palettes.all[0]); // ciclo
     });
 
     test('temas distintos têm cores distintas', () {
-      final FloorPalette a = FloorPalette.forFloor(1);
-      final FloorPalette b = FloorPalette.forFloor(4);
+      final FloorPalette a = Palettes.forFloor(1);
+      final FloorPalette b = Palettes.forFloor(4);
       expect(a.wallTop == b.wallTop && a.floorA == b.floorA, isFalse);
     });
   });
