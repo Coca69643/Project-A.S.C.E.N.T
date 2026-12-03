@@ -196,6 +196,9 @@ final class PhysicsWorld {
   void _moveVertical(Body b, double dt) {
     // Gravidade customizada: queda (vy < 0) acelerada pelo multiplicador
     // fast-fall para impactos com peso, sem sensação flutuante.
+    // Preserva o estado de apoio antes de resolvê-lo: a velocidade de
+    // impacto só é registrada quando o corpo estava de fato em queda.
+    final bool wasGrounded = b.grounded;
     double g = gravity;
     if (b.vy < 0) g *= fastFallMultiplier;
     b.vy -= g * dt;
@@ -219,7 +222,7 @@ final class PhysicsWorld {
 
       // Pouso no topo da caixa: pés estavam acima e cruzaram o topo.
       if (b.vy <= 0 && prevY >= box.maxY - 0.08 && newY < box.maxY) {
-        b.lastFallSpeed = b.vy;
+        if (!wasGrounded) b.lastFallSpeed = b.vy;
         newY = box.maxY;
         b.vy = 0;
         b.grounded = true;
@@ -234,7 +237,7 @@ final class PhysicsWorld {
 
     // Chão do andar.
     if (newY <= 0) {
-      if (b.vy < 0) b.lastFallSpeed = b.vy;
+      if (b.vy < 0 && !wasGrounded) b.lastFallSpeed = b.vy;
       newY = 0;
       if (b.vy < 0) b.vy = 0;
       b.grounded = true;

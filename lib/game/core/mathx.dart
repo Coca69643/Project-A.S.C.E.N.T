@@ -174,16 +174,17 @@ final class FrustumPlanes {
 
   void updateFrom(Matrix4 vp) {
     final Float64List m = vp.storage;
-    // row_i = (m[0*4+i], m[1*4+i], m[2*4+i], m[3*4+i])
+    // Linhas da matriz (storage column-major: s[col*4 + row]).
+    // row_i = (m[i*4+0], m[i*4+1], m[i*4+2], m[i*4+3])
     final Float64List r0 = Float64List(4);
     final Float64List r1 = Float64List(4);
     final Float64List r2 = Float64List(4);
     final Float64List r3 = Float64List(4);
     for (int i = 0; i < 4; i++) {
-      r0[i] = m[0 * 4 + i];
-      r1[i] = m[1 * 4 + i];
-      r2[i] = m[2 * 4 + i];
-      r3[i] = m[3 * 4 + i];
+      r0[i] = m[i * 4 + 0];
+      r1[i] = m[i * 4 + 1];
+      r2[i] = m[i * 4 + 2];
+      r3[i] = m[i * 4 + 3];
     }
     _writePlane(left, r3[0] + r0[0], r3[1] + r0[1], r3[2] + r0[2], r3[3] + r0[3]);
     _writePlane(right, r3[0] - r0[0], r3[1] - r0[1], r3[2] - r0[2], r3[3] - r0[3]);
