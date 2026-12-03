@@ -6,16 +6,14 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:project_ascent/game/core/clock.dart';
-import 'package:project_ascent/game/sim/entities.dart';
 import 'package:project_ascent/game/sim/player.dart';
 import 'package:project_ascent/game/sim/run.dart';
 import 'package:project_ascent/game/sim/world.dart';
 
 final class HudPainter extends CustomPainter {
-  HudPainter(this._world, this._frame) : super(repaint: _frame);
+  HudPainter(this._world, FrameTick frame) : super(repaint: frame);
 
   final GameWorld _world;
-  final FrameTick _frame;
 
   @override
   void paint(Canvas canvas, Size size) {

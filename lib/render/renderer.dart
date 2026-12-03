@@ -1067,8 +1067,10 @@ final class SceneRenderer {
       tp.layout();
       final double dx = _sx[0] - tp.width * 0.5;
       final double dy = _sy[0] - tp.height - 8;
+      canvas.save();
+      canvas.globalAlpha = alpha;
       tp.paint(canvas, Offset(dx, dy));
-      // (alpha aplicado via escala futura; fade curto já limita a poluição)
+      canvas.restore();
     }
   }
 
@@ -1257,10 +1259,5 @@ final class SceneRenderer {
     if (c > 255) c = 255;
     if (c < 0) c = 0;
     return (c >> 3) << 3;
-  }
-
-  int Function(double, double, double) _packAlphaFor(double fade) {
-    return (double r, double g, double b) =>
-        _packAlpha(r, g, b, 0.92 * fade + 0.08);
   }
 }
