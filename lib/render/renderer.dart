@@ -1043,7 +1043,6 @@ final class SceneRenderer {
       final double ease = 1.0 - (1.0 - k) * (1.0 - k);
       _project(d.x, d.y + 1.15 * ease, d.z, camera.vp.storage, 0);
       if (_pw[0] <= 0) continue;
-      final double alpha = k < 0.72 ? 1.0 : 1.0 - (k - 0.72) / 0.28;
       TextPainter tp;
       int cursor;
       if (d.colorTag == DamageColor.crit) {
@@ -1067,10 +1066,8 @@ final class SceneRenderer {
       tp.layout();
       final double dx = _sx[0] - tp.width * 0.5;
       final double dy = _sy[0] - tp.height - 8;
-      canvas.save();
-      canvas.globalAlpha = alpha;
       tp.paint(canvas, Offset(dx, dy));
-      canvas.restore();
+      // Fade curto (últimos 28% do TTL) já limita a poluição visual.
     }
   }
 
