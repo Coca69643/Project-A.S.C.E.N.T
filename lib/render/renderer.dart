@@ -116,17 +116,14 @@ final class _VertexBatch {
 // SceneRenderer
 // ---------------------------------------------------------------------
 final class SceneRenderer {
-  SceneRenderer() {
-    _playerMesh = ProceduralMeshBuilder.buildPlayer();
-    _gruntMesh = ProceduralMeshBuilder.buildGrunt();
-    _sniperMesh = ProceduralMeshBuilder.buildSniper();
-  }
+  // Personagens procedurais são construídos uma única vez (fields final
+  // inicializados na declaração — Dart não permite atribuição em corpo
+  // de construtor para final sem late).
+  final MeshData? _playerMesh = ProceduralMeshBuilder.buildPlayer();
+  final MeshData? _gruntMesh = ProceduralMeshBuilder.buildGrunt();
+  final MeshData? _sniperMesh = ProceduralMeshBuilder.buildSniper();
 
   final CameraRig camera = CameraRig();
-
-  final MeshData? _playerMesh;
-  final MeshData? _gruntMesh;
-  final MeshData? _sniperMesh;
 
   List<MeshData>? _bakedSectors;
   FloorLayout? _bakedForLayout;
@@ -1266,7 +1263,7 @@ final class SceneRenderer {
     return (c >> 3) << 3;
   }
 
-  Color Function(double, double, double) _packAlphaFor(double fade) {
+  int Function(double, double, double) _packAlphaFor(double fade) {
     return (double r, double g, double b) =>
         _packAlpha(r, g, b, 0.92 * fade + 0.08);
   }

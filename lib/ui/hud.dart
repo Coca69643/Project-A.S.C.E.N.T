@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:project_ascent/game/core/clock.dart';
 import 'package:project_ascent/game/sim/entities.dart';
+import 'package:project_ascent/game/sim/player.dart';
 import 'package:project_ascent/game/sim/run.dart';
 import 'package:project_ascent/game/sim/world.dart';
 

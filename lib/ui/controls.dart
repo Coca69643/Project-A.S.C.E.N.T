@@ -343,7 +343,7 @@ final class _ButtonPainter extends CustomPainter {
         text: String.fromCharCode(icon.codePoint),
         style: TextStyle(
           fontFamily: icon.fontFamily,
-          fontSize: size * 0.42,
+          fontSize: radius * 0.84,
           color: iconColor,
           package: icon.fontPackage,
         ),

@@ -92,7 +92,9 @@ abstract final class TowerFloorGenerator {
     );
 
     // Plataformas baixas (subíveis via step-up) — 2×2.
-    final int platformCount = Mathx.clamp(2 + (floorNumber / 3).floor(), 2, 4).toInt();
+    final int platformCount =
+        Mathx.clamp((2 + (floorNumber / 3).floor()).toDouble(), 2.0, 4.0)
+            .floor();
     _placePlatforms(
       rng,
       occ,
@@ -137,9 +139,11 @@ abstract final class TowerFloorGenerator {
 
     // --- Spawns de inimigos ---
     final int gruntCount =
-        Mathx.clamp(3 + (floorNumber * 0.9).floor(), 3, 9).toInt();
+        Mathx.clamp((3 + (floorNumber * 0.9).floor()).toDouble(), 3.0, 9.0)
+            .floor();
     final int sniperCount =
-        Mathx.clamp(1 + (floorNumber * 0.6).floor(), 1, 4).toInt();
+        Mathx.clamp((1 + (floorNumber * 0.6).floor()).toDouble(), 1.0, 4.0)
+            .floor();
     final List<EnemySpawn> spawns = <EnemySpawn>[];
     final Int32List order = Int32List(_candidateX.length);
     for (int i = 0; i < order.length; i++) {
