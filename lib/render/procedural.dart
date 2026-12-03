@@ -13,7 +13,6 @@ library;
 import 'dart:typed_data';
 
 import 'package:project_ascent/game/physics/world.dart' show BoxCollider;
-import 'package:project_ascent/game/sim/config.dart';
 import 'package:project_ascent/game/world/floor.dart';
 import 'package:project_ascent/render/mesh.dart';
 import 'package:project_ascent/render/palette.dart';

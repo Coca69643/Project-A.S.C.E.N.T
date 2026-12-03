@@ -87,7 +87,7 @@ final class PhysicsWorld {
   static const int _maxRayBoxes = 96;
 
   // --- Grade uniforme (broadphase) ---
-  double _cellSize = 2.0;
+  final double _cellSize = 2.0;
   double _gridMinX = 0, _gridMinZ = 0;
   int _gridW = 0, _gridH = 0;
   Int32List _head = Int32List(0); // cabeça da lista encadeada por célula

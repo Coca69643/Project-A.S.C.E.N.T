@@ -48,7 +48,6 @@ final class Enemy extends Combatant {
   double steerZ = 0;
   int lastSteerTick = -999;
   double orbitSign = 1;
-  final Float64List _probeStraight = Float64List(2);
   final Float64List _probeLeft = Float64List(2);
   final Float64List _probeRight = Float64List(2);
 

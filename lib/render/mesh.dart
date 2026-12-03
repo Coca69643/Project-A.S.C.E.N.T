@@ -242,8 +242,6 @@ final class MeshBuilder {
       final double z0 = cz + math.sin(a0) * radius;
       final double x1 = cx + math.cos(a1) * radius;
       final double z1 = cz + math.sin(a1) * radius;
-      final double nx0 = math.cos(a0), nz0 = math.sin(a0);
-      final double nx1 = math.cos(a1), nz1 = math.sin(a1);
       // Lado = 2 triângulos (6 vértices não-indexados), normal radial da face.
       final double midNx = math.cos(a0 + 3.14159265 / segments);
       final double midNz = math.sin(a0 + 3.14159265 / segments);

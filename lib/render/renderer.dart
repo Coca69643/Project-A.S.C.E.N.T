@@ -17,7 +17,6 @@
 // A simulação nunca é tocada aqui — somente leitura. Buffers pré-alocados.
 library;
 
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show
     BlendMode,
@@ -119,9 +118,9 @@ final class SceneRenderer {
   // Personagens procedurais são construídos uma única vez (fields final
   // inicializados na declaração — Dart não permite atribuição em corpo
   // de construtor para final sem late).
-  final MeshData? _playerMesh = ProceduralMeshBuilder.buildPlayer();
-  final MeshData? _gruntMesh = ProceduralMeshBuilder.buildGrunt();
-  final MeshData? _sniperMesh = ProceduralMeshBuilder.buildSniper();
+  final MeshData _playerMesh = ProceduralMeshBuilder.buildPlayer();
+  final MeshData _gruntMesh = ProceduralMeshBuilder.buildGrunt();
+  final MeshData _sniperMesh = ProceduralMeshBuilder.buildSniper();
 
   final CameraRig camera = CameraRig();
 
@@ -348,36 +347,33 @@ final class SceneRenderer {
     _emitTelegraphs(world, renderTime);
 
     // --- Jogador ---
-    final MeshData? pm = _playerMesh;
-    if (pm != null) {
-      double bob = 0;
-      double squash = 1.0;
-      if (identical(player.state, StMove.instance)) {
-        bob = Mathx.sinApprox(player.stateTime * 11.0) * 0.045;
-      } else if (identical(player.state, StAttackWindup.instance)) {
-        squash = 0.95;
-      } else if (identical(player.state, StAttackActive.instance)) {
-        squash = 1.05;
-      }
-      _emitCharacter(
-        pm,
-        player.body.x,
-        player.body.y + bob,
-        player.body.z,
-        player.faceX,
-        player.faceZ,
-        squash,
-        0,
-      );
+    final MeshData pm = _playerMesh;
+    double bob = 0;
+    double squash = 1.0;
+    if (identical(player.state, StMove.instance)) {
+      bob = Mathx.sinApprox(player.stateTime * 11.0) * 0.045;
+    } else if (identical(player.state, StAttackWindup.instance)) {
+      squash = 0.95;
+    } else if (identical(player.state, StAttackActive.instance)) {
+      squash = 1.05;
     }
+    _emitCharacter(
+      pm,
+      player.body.x,
+      player.body.y + bob,
+      player.body.z,
+      player.faceX,
+      player.faceZ,
+      squash,
+      0,
+    );
 
     // --- Inimigos ---
     for (int i = 0; i < world.enemies.items.length; i++) {
       final Enemy e = world.enemies.items[i];
       if (!e.active) continue;
-      final MeshData? mesh =
+      final MeshData mesh =
           e.kind == EnemyKind.grunt ? _gruntMesh : _sniperMesh;
-      if (mesh == null) continue;
       final bool dead = identical(e.state, StDead.instance);
       double bob = 0;
       double squash = 1.0;
