@@ -103,13 +103,16 @@ abstract final class TowerFloorGenerator {
       platformCount,
     );
 
-    // --- Decor sem colisão ---
+    // --- Decor sem colisão (rubble) ---
+    // Não gera BoxCollider, então pode ocupar qualquer célula que não
+    // seja obstáculo sólido (até células reservadas/protegidas).
     final List<RubbleDecor> rubble = <RubbleDecor>[];
     for (int attempt = 0; attempt < 60 && rubble.length < 10; attempt++) {
       final double rx = rng.nextDouble() * (size - 4) + 2;
       final double rz = rng.nextDouble() * (size - 4) + 2;
       final int ci = rz.floor() * cells + rx.floor();
-      if (occ[ci] != _cellFree) continue;
+      if (ci < 0 || ci >= occ.length) continue;
+      if (occ[ci] == _cellObstacle) continue;
       rubble.add(RubbleDecor(rx, rz, 0.18 + rng.nextDouble() * 0.22,
           rng.nextDouble() * 6.2831853));
     }

@@ -137,12 +137,14 @@ final class Rng {
   }
 
   int _next64() {
+    // xorshift64* padrão (12,25,27 + multiplicador) em aritmética de
+    // 64 bits sem sinal — distribuição uniforme e período 2^64-1.
     int x = _state;
-    x ^= (x << 13) & 0x7FFFFFFFFFFFFFFF;
-    x ^= x >> 7;
-    x ^= (x << 17) & 0x7FFFFFFFFFFFFFFF;
-    _state = x;
-    return x;
+    x ^= x >>> 12;
+    x ^= (x << 25) & 0xFFFFFFFFFFFFFFFF;
+    x ^= x >>> 27;
+    _state = x & 0xFFFFFFFFFFFFFFFF;
+    return (x * 0x2545F4914F6CDD1D) & 0xFFFFFFFFFFFFFFFF;
   }
 
   int nextUint32() => (_next64() >>> 32) & 0xFFFFFFFF;
