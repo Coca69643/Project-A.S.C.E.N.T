@@ -57,7 +57,7 @@ jobs:
               tail -200 analyze-output.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            grep -E "error •|Error: " analyze-output.log | head -45 | while IFS= read -r line; do
+            grep -E "(error|warning|info) •|Error: " analyze-output.log | head -45 | while IFS= read -r line; do
               echo "::error::${line:0:3800}"
             done
             exit "$ANALYZE_STATUS"
