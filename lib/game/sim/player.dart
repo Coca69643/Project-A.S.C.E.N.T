@@ -290,41 +290,42 @@ final class Player extends Combatant {
   }
 
   double _windupDuration() {
+    // attackKind é int (AttackKind não é enum) — switch não exaustivo.
     switch (attackKind) {
-      case AttackKind.melee1:
-        return GameConfig.combo1Windup;
       case AttackKind.melee2:
         return GameConfig.combo2Windup;
       case AttackKind.melee3:
         return GameConfig.combo3Windup;
       case AttackKind.aoe:
         return GameConfig.aoeWindup;
+      default:
+        return GameConfig.combo1Windup;
     }
   }
 
   double _activeDuration() {
     switch (attackKind) {
-      case AttackKind.melee1:
-        return GameConfig.combo1Active;
       case AttackKind.melee2:
         return GameConfig.combo2Active;
       case AttackKind.melee3:
         return GameConfig.combo3Active;
       case AttackKind.aoe:
         return GameConfig.aoeActive;
+      default:
+        return GameConfig.combo1Active;
     }
   }
 
   double _recoverDuration() {
     switch (attackKind) {
-      case AttackKind.melee1:
-        return GameConfig.combo1Recover;
       case AttackKind.melee2:
         return GameConfig.combo2Recover;
       case AttackKind.melee3:
         return GameConfig.combo3Recover;
       case AttackKind.aoe:
         return GameConfig.aoeRecover;
+      default:
+        return GameConfig.combo1Recover;
     }
   }
 }

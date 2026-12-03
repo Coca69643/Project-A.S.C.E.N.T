@@ -13,6 +13,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:project_ascent/game/core/events.dart';
 import 'package:project_ascent/game/core/mathx.dart';
 import 'package:project_ascent/game/physics/masks.dart';
 import 'package:project_ascent/game/sim/combat.dart';

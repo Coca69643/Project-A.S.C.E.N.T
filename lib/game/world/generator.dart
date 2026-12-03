@@ -61,13 +61,14 @@ abstract final class TowerFloorGenerator {
     // --- Obstáculos com reserva de vizinhança (corredores ≥ 1 célula) ---
     final List<int> obstacleCells = <int>[]; // células com obstáculo real
 
-    final int pillarCount = Mathx.clamp(8 + (floorNumber * 0.7).floor(), 8, 14).toInt();
+    final int pillarCount =
+        Mathx.clamp(8.0 + floorNumber * 0.7, 8.0, 14.0).floor();
     _placeObstacles(
-      rng,
-      occ,
-      cells,
-      colliders,
-      obstacleCells,
+      rng: rng,
+      occ: occ,
+      cells: cells,
+      colliders: colliders,
+      obstacleCells: obstacleCells,
       count: pillarCount,
       half: 0.5,
       height: GameConfig.pillarHeight,
@@ -75,13 +76,14 @@ abstract final class TowerFloorGenerator {
       reserveNeighbors: true,
     );
 
-    final int crateCount = Mathx.clamp(6 + floorNumber, 6, 12).toInt();
+    final int crateCount =
+        Mathx.clamp((6 + floorNumber).toDouble(), 6.0, 12.0).floor();
     _placeObstacles(
-      rng,
-      occ,
-      cells,
-      colliders,
-      obstacleCells,
+      rng: rng,
+      occ: occ,
+      cells: cells,
+      colliders: colliders,
+      obstacleCells: obstacleCells,
       count: crateCount,
       half: 0.5,
       height: GameConfig.crateHeight,
