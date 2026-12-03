@@ -46,10 +46,34 @@ jobs:
         run: flutter pub get
 
       - name: Static analysis
-        run: flutter analyze
+        run: |
+          set -o pipefail
+          flutter analyze 2>&1 | tee analyze-output.log
+          ANALYZE_STATUS=${PIPESTATUS[0]}
+          if [ "$ANALYZE_STATUS" -ne 0 ]; then
+            {
+              echo "## flutter analyze — falhou"
+              echo '```'
+              tail -200 analyze-output.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$ANALYZE_STATUS"
+          fi
 
       - name: Unit and deterministic sim tests
-        run: flutter test --reporter expanded
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded 2>&1 | tee test-output.log
+          TEST_STATUS=${PIPESTATUS[0]}
+          if [ "$TEST_STATUS" -ne 0 ]; then
+            {
+              echo "## flutter test — falhou"
+              echo '```'
+              tail -200 test-output.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$TEST_STATUS"
+          fi
 
       - name: Load persistent Project A.S.C.E.N.T signing key
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
