@@ -115,6 +115,7 @@ void main() {
         // 9 setores (3×3); todo colisor cai em pelo menos um setor.
         expect(f.sectors.length, 9);
         for (final BoxCollider b in f.colliders) {
+          if (b.kindTag == ObstacleTag.wall) continue; // paredes ficam na borda
           final double cx = (b.minX + b.maxX) * 0.5;
           final double cz = (b.minZ + b.maxZ) * 0.5;
           bool inSome = false;

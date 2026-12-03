@@ -268,12 +268,13 @@ final class MeshBuilder {
 
   MeshData finish() {
     final int v = _vertexCount;
-    final Float32List p = Float32List(v * 3);
-    p.setAll(0, _positions);
-    final Float32List n = Float32List(v * 3);
-    n.setAll(0, _normals);
-    final Float32List c = Float32List(v * 3);
-    c.setAll(0, _colors);
+    final int len = v * 3;
+    final Float32List p = Float32List(len);
+    p.setRange(0, len, _positions);
+    final Float32List n = Float32List(len);
+    n.setRange(0, len, _normals);
+    final Float32List c = Float32List(len);
+    c.setRange(0, len, _colors);
     final MeshData mesh = MeshData(p, n, c, v, v ~/ 3);
     reset();
     return mesh;
