@@ -99,7 +99,9 @@ void main() {
 
     test('pouso no chão do andar com velocidade de impacto registrada', () {
       final PhysicsWorld w = buildWorld();
-      final Body b = Body()..y = 2;
+      // (2, 8) é livre: fora da plataforma (z 0..2), da caixa (4..5) e da
+      // parede (x 10..11).
+      final Body b = Body()..x = 2..z = 8..y = 2;
       for (int i = 0; i < 120; i++) {
         w.moveBody(b, 1 / 60);
       }

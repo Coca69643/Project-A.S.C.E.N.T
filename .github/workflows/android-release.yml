@@ -75,7 +75,7 @@ jobs:
               tail -200 test-output.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            tail -45 test-output.log | while IFS= read -r line; do
+            grep -E "\[E\]|Expected:|Actual:|Which:|^\s+[a-z_]+ >|Some tests failed" test-output.log | head -120 | while IFS= read -r line; do
               echo "::error::${line:0:3800}"
             done
             exit "$TEST_STATUS"
