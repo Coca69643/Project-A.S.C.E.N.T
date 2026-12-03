@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:project_ascent/game/sim/combat.dart';
+import 'package:project_ascent/game/sim/enemy.dart';
 import 'package:project_ascent/game/sim/entities.dart';
 import 'package:project_ascent/game/sim/run.dart';
 import 'package:project_ascent/game/sim/world.dart';
