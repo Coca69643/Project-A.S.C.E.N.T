@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Permissão de INTERNET apenas em debug: o Flutter tool usa
+         Dart VM Service / hot reload via rede. O build release é offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

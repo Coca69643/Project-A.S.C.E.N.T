@@ -1,0 +1,193 @@
+name: Project A.S.C.E.N.T — Android release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-ascent-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate CI policy
+        run: python3 tool/verify_ci_policy.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter 3.47.0 stable
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: |
+          set +e
+          flutter analyze 2>&1 | tee analyze-output.log
+          ANALYZE_STATUS=${PIPESTATUS[0]}
+          if [ "$ANALYZE_STATUS" -ne 0 ]; then
+            {
+              echo "## flutter analyze — falhou"
+              echo '```'
+              tail -200 analyze-output.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E "(error|warning|info) •|Error: " analyze-output.log | head -45 | while IFS= read -r line; do
+              echo "::error::${line:0:3800}"
+            done
+            exit "$ANALYZE_STATUS"
+          fi
+
+      - name: Unit and deterministic sim tests
+        run: |
+          set +e
+          flutter test --reporter expanded 2>&1 | tee test-output.log
+          TEST_STATUS=${PIPESTATUS[0]}
+          if [ "$TEST_STATUS" -ne 0 ]; then
+            {
+              echo "## flutter test — falhou"
+              echo '```'
+              tail -200 test-output.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E "\[E\]|Expected:|Actual:|Which:|^\s+[a-z_]+ >|Some tests failed" test-output.log | head -120 | while IFS= read -r line; do
+              echo "::error::${line:0:3800}"
+            done
+            exit "$TEST_STATUS"
+          fi
+
+      - name: Load persistent Project A.S.C.E.N.T signing key
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          NEON_BREACH_KEYSTORE_BASE64: ${{ secrets.NEON_BREACH_KEYSTORE_BASE64 }}
+          NEON_BREACH_KEYSTORE_PASSWORD: ${{ secrets.NEON_BREACH_KEYSTORE_PASSWORD }}
+          NEON_BREACH_KEY_ALIAS: ${{ secrets.NEON_BREACH_KEY_ALIAS }}
+          NEON_BREACH_KEY_PASSWORD: ${{ secrets.NEON_BREACH_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NEON_BREACH_KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::Secrets de assinatura ausentes; o APK sairá com assinatura de debug."
+            exit 0
+          fi
+          test -n "${NEON_BREACH_KEYSTORE_PASSWORD:-}"
+          test -n "${NEON_BREACH_KEY_ALIAS:-}"
+          test -n "${NEON_BREACH_KEY_PASSWORD:-}"
+          mkdir -p android/app
+          printf '%s' "$NEON_BREACH_KEYSTORE_BASE64" | base64 --decode > android/app/project-ascent.keystore.jks
+          test -s android/app/project-ascent.keystore.jks
+          {
+            echo "storeFile=project-ascent.keystore.jks"
+            echo "storePassword=$NEON_BREACH_KEYSTORE_PASSWORD"
+            echo "keyAlias=$NEON_BREACH_KEY_ALIAS"
+            echo "keyPassword=$NEON_BREACH_KEY_PASSWORD"
+          } > android/key.properties
+          echo "Chave persistente carregada (mesma do legado Projeto Arena)."
+
+      - name: Build signed release APK (ARM64)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify APK identity
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          BUILD_TOOLS="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools"
+          test -d "$BUILD_TOOLS"
+          AAPT="$(find "$BUILD_TOOLS" -type f -name aapt2 | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.duckdream.projectarena' versionCode='80' versionName='1.0.0'"
+          echo "$BADGING" | grep -F "native-code: 'arm64-v8a'"
+          echo "$BADGING" | grep -F "application-label:'Project A.S.C.E.N.T'"
+
+      - name: Verify APK signature
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          APKSIGNER="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Prepare versioned APK and checksum
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Project-ASCENT-1.0.0-arm64.apk
+          sha256sum Project-ASCENT-1.0.0-arm64.apk > Project-ASCENT-1.0.0-arm64.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-ascent-1.0.0-arm64
+          path: |
+            Project-ASCENT-1.0.0-arm64.apk
+            Project-ASCENT-1.0.0-arm64.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified ARM64 build
+        uses: actions/download-artifact@v4
+        with:
+          name: project-ascent-1.0.0-arm64
+          path: release
+
+      - name: Check release tag availability
+        id: tagcheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/project-ascent-1.0.0" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish Project A.S.C.E.N.T 1.0.0 release
+        if: steps.tagcheck.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: project-ascent-1.0.0
+          target_commitish: ${{ github.sha }}
+          name: Project A.S.C.E.N.T 1.0.0 — v1.0 jogável
+          body: |
+            APK Android ARM64 assinado pelo GitHub Actions.
+            - applicationId com.duckdream.projectarena preservado (versionCode 80, versionName 1.0.0).
+            - Action Roguelike vertical: torre procedural de 12 andares, combo de 3 golpes, AoE, dash com i-frames, Draft de cartas.
+            - Simulação determinística em timestep fixo 1/60; renderer 3D procedural com frustum/room/distance culling e pooling.
+          draft: false
+          prerelease: false
+          overwrite_files: false
+          files: |
+            release/Project-ASCENT-1.0.0-arm64.apk
+            release/Project-ASCENT-1.0.0-arm64.apk.sha256
